@@ -1,4 +1,4 @@
-const CACHE_NAME = "soft-calendar-v1";
+const CACHE_NAME = "soft-calendar-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -39,11 +39,16 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
+  const isNavigation =
+    request.mode === "navigate" ||
+    url.pathname === scopePath ||
+    url.pathname === scopePath + "index.html";
 
-      return fetch(request)
+  // App page: network-first so an updated page reaches the installed PWA right away;
+  // fall back to the cached shell when offline.
+  if (isNavigation) {
+    event.respondWith(
+      fetch(request, { cache: "no-cache" })
         .then((response) => {
           if (response && response.ok) {
             const copy = response.clone();
@@ -51,12 +56,34 @@ self.addEventListener("fetch", (event) => {
           }
           return response;
         })
-        .catch(() => {
-          if (request.mode === "navigate") {
-            return caches.match("./index.html");
+        .catch(() =>
+          caches.match(request).then((cached) => {
+            if (cached) return cached;
+            return caches.match("./index.html").then(
+              (shell) =>
+                shell || caches.match("./").then((root) => root || new Response("Offline", { status: 503, statusText: "Offline" }))
+            );
+          })
+        )
+    );
+    return;
+  }
+
+  // Static assets: serve from cache when present, refresh in the background.
+  event.respondWith(
+    caches.match(request).then((cached) => {
+      const network = fetch(request)
+        .then((response) => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
           }
-          return new Response("Offline", { status: 503, statusText: "Offline" });
-        });
+          return response;
+        })
+        .catch(
+          () => cached || new Response("Offline", { status: 503, statusText: "Offline" })
+        );
+      return cached || network;
     })
   );
 });

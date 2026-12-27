@@ -1,9 +1,23 @@
 <!DOCTYPE html>
-<html lang="ko" data-wide>
+<html lang="ko" data-wide data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" content="#e9eef4" />
+  <script>
+    (function () {
+      var theme = "light";
+      try {
+        if (localStorage.getItem("softcal_pref_theme") === "dark") theme = "dark";
+      } catch (e) {}
+      var root = document.documentElement;
+      root.setAttribute("data-theme", theme);
+      root.style.colorScheme = theme;
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", theme === "dark" ? "#0F172A" : "#e9eef4");
+    })();
+  </script>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="소프트 캘린더" />
@@ -13,24 +27,101 @@
   <title>소프트 캘린더</title>
   <style>
     :root {
+      --accent: #ea6c36;
+      --accent-soft: rgba(234, 108, 54, 0.12);
+      --accent-underline: rgba(234, 108, 54, 0.45);
+      --primary-top: #f37d4a;
+      --primary-bottom: #df5f29;
+      --primary-shadow: rgba(234, 108, 54, 0.34);
+      --primary-inset: rgba(255, 255, 255, 0.4);
+      --radius-card: 38px;
+      --radius-track: 26px;
+      --radius-pill: 18px;
+      color-scheme: light;
+    }
+
+    /* ===== Theme: Light (white neumorphism) — default ===== */
+    html[data-theme="light"] {
+      color-scheme: light;
       --bg: #e9eef4;
+      --bg-glow: #f4f7fb;
       --bg-top: #edf1f6;
       --bg-bottom: #e2e8f0;
       --surface: #edf1f6;
       --surface-bright: #f5f8fc;
-      --track: #e6ebf2;
+      --card-bg: linear-gradient(155deg, #f1f5f9 0%, #eaf0f6 100%);
+      --tray-bg: linear-gradient(180deg, #e5eaf1 0%, #edf1f6 100%);
+      --seg-bg: #e9eef4;
+      --pill-bg: linear-gradient(145deg, #f8fafd, #e9eef5);
+      --btn-bg: linear-gradient(145deg, #f5f8fc, #e7ecf3);
+      --sheet-bg: linear-gradient(155deg, #f3f6fa 0%, #e9eef5 100%);
+      --selected-bg: linear-gradient(145deg, #fbfdff 0%, #eaedf3 100%);
+      --overlay-bg: rgba(215, 224, 236, 0.58);
       --ink: #242933;
       --ink-soft: #6c7686;
       --ink-faint: #9aa3b2;
-      --accent: #ea6c36;
-      --accent-soft: rgba(234, 108, 54, 0.12);
-      --sh-dark: rgba(176, 189, 208, 0.58);
-      --sh-dark-soft: rgba(180, 193, 212, 0.42);
+      --ink-outside: #b7c0ce;
+      --dot: #9ea8b8;
+      --switch-off: #dde4ee;
+      --knob-bg: #ffffff;
+      --accent-text: #ea6c36;
+      --danger: #d94343;
+      --holiday-bar: #e05252;
+      --office-bar: #9aa5b5;
       --sh-light: rgba(255, 255, 255, 0.94);
       --sh-light-dim: rgba(255, 255, 255, 0.78);
-      --radius-card: 38px;
-      --radius-track: 26px;
-      --radius-pill: 18px;
+      --sh-dark: rgba(176, 189, 208, 0.58);
+      --sh-dark-soft: rgba(180, 193, 212, 0.42);
+      --sh-btn-dark: rgba(176, 189, 208, 0.55);
+      --sh-btn-dark-strong: rgba(164, 178, 198, 0.62);
+      --sh-in-dark: rgba(176, 189, 208, 0.52);
+      --sh-in-light: rgba(255, 255, 255, 0.94);
+      --sh-glass: rgba(255, 255, 255, 0.92);
+      --sh-card-inset: rgba(255, 255, 255, 0.85);
+      --sh-knob: rgba(154, 168, 190, 0.55);
+    }
+
+    /* ===== Theme: Dark (deep navy neumorphism) ===== */
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0F172A;
+      --bg-glow: #1B2A45;
+      --bg-top: #0F172A;
+      --bg-bottom: #090F1C;
+      --surface: #243247;
+      --surface-bright: #2B3A52;
+      --card-bg: linear-gradient(155deg, #1E293B 0%, #192334 100%);
+      --tray-bg: linear-gradient(180deg, #141D2E 0%, #1A2537 100%);
+      --seg-bg: #141E30;
+      --pill-bg: linear-gradient(145deg, #2B3B56, #1B273B);
+      --btn-bg: linear-gradient(145deg, #27364E, #1A2537);
+      --sheet-bg: linear-gradient(155deg, #223048 0%, #1A2537 100%);
+      --selected-bg: linear-gradient(145deg, #2E3F5C 0%, #202D43 100%);
+      --overlay-bg: rgba(3, 7, 18, 0.66);
+      --ink: #F1F5F9;
+      --ink-soft: #A8B6CC;
+      --ink-faint: #8E9FB8;
+      --ink-outside: #4E5F7B;
+      --dot: #7C8DA8;
+      --switch-off: #131C2E;
+      --knob-bg: #D6DEEA;
+      --accent-text: #FF9466;
+      --accent-soft: rgba(234, 108, 54, 0.18);
+      --accent-underline: rgba(255, 148, 102, 0.5);
+      --danger: #F87171;
+      --holiday-bar: #F26B6B;
+      --office-bar: #7C8DA8;
+      --sh-light: rgba(48, 68, 104, 0.50);
+      --sh-light-dim: rgba(44, 62, 96, 0.42);
+      --sh-dark: rgba(0, 4, 12, 0.72);
+      --sh-dark-soft: rgba(0, 4, 12, 0.62);
+      --sh-btn-dark: rgba(0, 4, 12, 0.62);
+      --sh-btn-dark-strong: rgba(0, 4, 12, 0.74);
+      --sh-in-dark: rgba(0, 4, 12, 0.66);
+      --sh-in-light: rgba(64, 88, 130, 0.28);
+      --sh-glass: rgba(66, 90, 130, 0.34);
+      --sh-card-inset: rgba(255, 255, 255, 0.06);
+      --sh-knob: rgba(0, 0, 0, 0.55);
     }
 
     * {
@@ -44,7 +135,8 @@
       min-height: 100%;
       font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--ink);
-      background: radial-gradient(circle at 20% 10%, #f4f7fb 0%, var(--bg-top) 40%, var(--bg-bottom) 100%);
+      background-color: var(--bg);
+      background-image: radial-gradient(circle at 20% 10%, var(--bg-glow) 0%, var(--bg-top) 40%, var(--bg-bottom) 100%);
       -webkit-font-smoothing: antialiased;
     }
 
@@ -70,20 +162,20 @@
     .cal-card {
       position: relative;
       width: 100%;
-      background: linear-gradient(155deg, #f1f5f9 0%, #eaf0f6 100%);
+      background: var(--card-bg);
       border-radius: var(--radius-card);
       padding: 26px 22px 26px;
       box-shadow:
         -18px -18px 36px var(--sh-light),
         20px 22px 42px var(--sh-dark),
-        inset 1px 1px 2px rgba(255, 255, 255, 0.85);
+        inset 1px 1px 2px var(--sh-card-inset);
       display: flex;
       flex-direction: column;
       gap: 24px;
-      transition: transform 0.25s ease;
+      transition: transform 0.25s ease, background 0.25s ease;
     }
 
-    /* Top Row: Segmented Toggle + Settings Button */
+    /* Top Row: Segmented Toggle + Theme + Settings Buttons */
     .top-bar {
       display: flex;
       align-items: center;
@@ -91,15 +183,25 @@
       gap: 12px;
     }
 
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
     .seg-track {
       position: relative;
       display: grid;
       grid-template-columns: 1fr 1fr;
+      flex: 1 1 214px;
       width: 214px;
+      max-width: 214px;
+      min-width: 0;
       height: 44px;
       padding: 4px;
       border-radius: 999px;
-      background: #e9eef4;
+      background: var(--seg-bg);
       box-shadow:
         inset 4px 4px 8px var(--sh-dark-soft),
         inset -4px -4px 8px var(--sh-light);
@@ -112,10 +214,10 @@
       width: calc(50% - 4px);
       height: 36px;
       border-radius: 999px;
-      background: linear-gradient(145deg, #f8fafd, #e9eef5);
+      background: var(--pill-bg);
       box-shadow:
-        3px 4px 8px rgba(176, 189, 208, 0.55),
-        -3px -3px 7px rgba(255, 255, 255, 0.96);
+        3px 4px 8px var(--sh-btn-dark),
+        -3px -3px 7px var(--sh-glass);
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
     }
@@ -148,24 +250,47 @@
       height: 46px;
       border: 0;
       border-radius: 50%;
-      background: linear-gradient(145deg, #f5f8fc, #e7ecf3);
+      background: var(--btn-bg);
       box-shadow:
         -6px -6px 12px var(--sh-light),
-        7px 7px 14px rgba(176, 189, 208, 0.55);
+        7px 7px 14px var(--sh-btn-dark);
       color: var(--ink-soft);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: box-shadow 0.16s ease, transform 0.12s ease;
+      transition: box-shadow 0.16s ease, transform 0.12s ease, color 0.2s ease;
       flex-shrink: 0;
+    }
+
+    .top-actions .icon-btn {
+      width: 44px;
+      height: 44px;
+    }
+
+    .icon-btn.theme-btn {
+      padding: 0;
+      color: var(--accent-text);
+    }
+
+    .theme-glyph {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      line-height: 1;
+      transform: translateY(-1px);
+    }
+
+    .icon-btn svg .gear-dot {
+      fill: var(--surface);
     }
 
     .icon-btn:active {
       transform: scale(0.95);
       box-shadow:
-        inset 3px 3px 7px rgba(176, 189, 208, 0.5),
-        inset -3px -3px 7px rgba(255, 255, 255, 0.9);
+        inset 3px 3px 7px var(--sh-in-dark),
+        inset -3px -3px 7px var(--sh-in-light);
     }
 
     /* Hero Date Header */
@@ -222,10 +347,10 @@
       height: 28px;
       border: 0;
       border-radius: 50%;
-      background: #edf1f6;
+      background: var(--surface);
       box-shadow:
-        -3px -3px 6px rgba(255, 255, 255, 0.9),
-        3px 3px 6px rgba(176, 189, 208, 0.48);
+        -3px -3px 6px var(--sh-light),
+        3px 3px 6px var(--sh-btn-dark);
       color: var(--ink-soft);
       display: inline-flex;
       align-items: center;
@@ -236,18 +361,18 @@
 
     .nav-mini:active {
       box-shadow:
-        inset 2px 2px 4px rgba(176, 189, 208, 0.5),
-        inset -2px -2px 4px rgba(255, 255, 255, 0.9);
+        inset 2px 2px 4px var(--sh-in-dark),
+        inset -2px -2px 4px var(--sh-in-light);
     }
 
     /* Recessed Date Strip / Month Grid */
     .date-tray {
-      background: linear-gradient(180deg, #e5eaf1 0%, #edf1f6 100%);
+      background: var(--tray-bg);
       border-radius: var(--radius-track);
       padding: 14px 10px 14px;
       box-shadow:
-        inset 5px 5px 11px rgba(176, 189, 208, 0.56),
-        inset -5px -5px 11px rgba(255, 255, 255, 0.95);
+        inset 5px 5px 11px var(--sh-in-dark),
+        inset -5px -5px 11px var(--sh-in-light);
     }
 
     .weekday-row {
@@ -265,7 +390,7 @@
     }
 
     .weekday-cell.weekend {
-      color: var(--accent);
+      color: var(--accent-text);
     }
 
     .days-grid {
@@ -303,7 +428,7 @@
     }
 
     .day-cell.outside .day-num {
-      color: #b7c0ce;
+      color: var(--ink-outside);
     }
 
     .day-num {
@@ -320,26 +445,26 @@
 
     .day-cell.is-today:not(.selected) .day-num {
       text-decoration: underline;
-      text-decoration-color: rgba(234, 108, 54, 0.45);
+      text-decoration-color: var(--accent-underline);
       text-underline-offset: 4px;
       text-decoration-thickness: 2px;
     }
 
     .day-cell.selected {
-      background: linear-gradient(145deg, #fbfdff 0%, #eaedf3 100%);
+      background: var(--selected-bg);
       box-shadow:
-        -4px -4px 9px rgba(255, 255, 255, 0.98),
-        6px 8px 14px rgba(164, 178, 198, 0.62);
+        -4px -4px 9px var(--sh-light),
+        6px 8px 14px var(--sh-btn-dark-strong);
       transform: translateY(-2px);
     }
 
     .day-cell.selected .day-num {
-      color: var(--accent);
+      color: var(--accent-text);
       font-weight: 700;
     }
 
     .day-cell.has-holiday:not(.selected) .day-num {
-      color: var(--accent);
+      color: var(--accent-text);
     }
 
     .dot-row {
@@ -354,7 +479,7 @@
       width: 4px;
       height: 4px;
       border-radius: 50%;
-      background: #9ea8b8;
+      background: var(--dot);
     }
 
     .day-cell.selected .ev-dot {
@@ -380,10 +505,10 @@
       overflow-y: auto;
       padding: 12px 14px;
       border-radius: 24px;
-      background: linear-gradient(180deg, #e5eaf1 0%, #edf1f6 100%);
+      background: var(--tray-bg);
       box-shadow:
-        inset 4px 4px 9px rgba(176, 189, 208, 0.56),
-        inset -4px -4px 9px rgba(255, 255, 255, 0.95);
+        inset 4px 4px 9px var(--sh-in-dark),
+        inset -4px -4px 9px var(--sh-in-light);
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -422,11 +547,11 @@
     }
 
     .event-accent.holiday {
-      background: #e05252;
+      background: var(--holiday-bar);
     }
 
     .event-accent.office {
-      background: #9aa5b5;
+      background: var(--office-bar);
     }
 
     .event-time {
@@ -472,11 +597,11 @@
       height: 58px;
       border: 0;
       border-radius: 50%;
-      background: linear-gradient(145deg, #f8fafd, #e7ecf3);
+      background: var(--btn-bg);
       box-shadow:
         -7px -7px 14px var(--sh-light),
-        8px 10px 18px rgba(170, 184, 204, 0.62);
-      color: var(--accent);
+        8px 10px 18px var(--sh-btn-dark-strong);
+      color: var(--accent-text);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -488,8 +613,8 @@
     .fab-add:active {
       transform: scale(0.94);
       box-shadow:
-        inset 4px 4px 9px rgba(176, 189, 208, 0.55),
-        inset -4px -4px 9px rgba(255, 255, 255, 0.92);
+        inset 4px 4px 9px var(--sh-in-dark),
+        inset -4px -4px 9px var(--sh-in-light);
     }
 
     /* Subtle helper footer outside the widget */
@@ -508,7 +633,7 @@
       font-family: inherit;
       font-size: 12px;
       font-weight: 600;
-      color: var(--accent);
+      color: var(--accent-text);
       cursor: pointer;
       padding: 6px 8px;
       border-radius: 10px;
@@ -522,7 +647,7 @@
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(215, 224, 236, 0.58);
+      background: var(--overlay-bg);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       display: none;
@@ -539,12 +664,12 @@
     .sheet {
       width: 100%;
       max-width: 420px;
-      background: linear-gradient(155deg, #f3f6fa 0%, #e9eef5 100%);
+      background: var(--sheet-bg);
       border-radius: 30px;
       padding: 22px 20px 20px;
       box-shadow:
-        -12px -12px 28px rgba(255, 255, 255, 0.92),
-        14px 18px 34px rgba(154, 168, 190, 0.62);
+        -12px -12px 28px var(--sh-glass),
+        14px 18px 34px var(--sh-btn-dark-strong);
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -574,10 +699,10 @@
       height: 36px;
       border: 0;
       border-radius: 50%;
-      background: #edf1f6;
+      background: var(--surface);
       box-shadow:
-        -3px -3px 7px rgba(255, 255, 255, 0.92),
-        4px 4px 8px rgba(176, 189, 208, 0.5);
+        -3px -3px 7px var(--sh-glass),
+        4px 4px 8px var(--sh-btn-dark);
       color: var(--ink-soft);
       display: inline-flex;
       align-items: center;
@@ -603,10 +728,10 @@
       font-family: inherit;
       font-size: 14.5px;
       color: var(--ink);
-      background: #e9eef4;
+      background: var(--seg-bg);
       box-shadow:
-        inset 3px 3px 7px rgba(176, 189, 208, 0.55),
-        inset -3px -3px 7px rgba(255, 255, 255, 0.95);
+        inset 3px 3px 7px var(--sh-in-dark),
+        inset -3px -3px 7px var(--sh-in-light);
       outline: none;
     }
 
@@ -629,10 +754,10 @@
       font-size: 15px;
       font-weight: 700;
       color: #fff;
-      background: linear-gradient(145deg, #f37d4a, #df5f29);
+      background: linear-gradient(145deg, var(--primary-top), var(--primary-bottom));
       box-shadow:
-        0 8px 18px rgba(234, 108, 54, 0.34),
-        inset 1px 1px 2px rgba(255, 255, 255, 0.4);
+        0 8px 18px var(--primary-shadow),
+        inset 1px 1px 2px var(--primary-inset);
       cursor: pointer;
     }
 
@@ -649,27 +774,28 @@
       font-size: 14px;
       font-weight: 600;
       color: var(--ink);
-      background: linear-gradient(145deg, #f5f8fc, #e7ecf3);
+      background: var(--btn-bg);
       box-shadow:
-        -4px -4px 9px rgba(255, 255, 255, 0.94),
-        5px 5px 10px rgba(176, 189, 208, 0.52);
+        -4px -4px 9px var(--sh-light),
+        5px 5px 10px var(--sh-btn-dark);
       cursor: pointer;
     }
 
     .btn-danger {
-      color: #d94343;
+      color: var(--danger);
     }
 
     .toggle-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       padding: 12px 14px;
       border-radius: 18px;
-      background: #e9eef4;
+      background: var(--seg-bg);
       box-shadow:
-        inset 3px 3px 6px rgba(176, 189, 208, 0.46),
-        inset -3px -3px 6px rgba(255, 255, 255, 0.92);
+        inset 3px 3px 6px var(--sh-in-dark),
+        inset -3px -3px 6px var(--sh-in-light);
       font-size: 14px;
       font-weight: 600;
       color: var(--ink);
@@ -681,10 +807,11 @@
       height: 28px;
       border: 0;
       border-radius: 999px;
-      background: #dde4ee;
-      box-shadow: inset 2px 2px 5px rgba(164, 178, 198, 0.58);
+      background: var(--switch-off);
+      box-shadow: inset 2px 2px 5px var(--sh-in-dark);
       cursor: pointer;
       padding: 0;
+      flex-shrink: 0;
       transition: background 0.2s ease;
     }
 
@@ -696,8 +823,8 @@
       width: 22px;
       height: 22px;
       border-radius: 50%;
-      background: #fff;
-      box-shadow: 2px 2px 5px rgba(154, 168, 190, 0.55);
+      background: var(--knob-bg);
+      box-shadow: 2px 2px 5px var(--sh-knob);
       transition: transform 0.2s ease;
     }
 
@@ -715,10 +842,10 @@
       gap: 6px;
       padding: 14px;
       border-radius: 18px;
-      background: #e9eef4;
+      background: var(--seg-bg);
       box-shadow:
-        inset 3px 3px 6px rgba(176, 189, 208, 0.48),
-        inset -3px -3px 6px rgba(255, 255, 255, 0.92);
+        inset 3px 3px 6px var(--sh-in-dark),
+        inset -3px -3px 6px var(--sh-in-light);
     }
 
     .detail-line {
@@ -736,7 +863,7 @@
     .detail-src {
       font-size: 11.5px;
       font-weight: 600;
-      color: var(--accent);
+      color: var(--accent-text);
     }
   </style>
 </head>
@@ -750,14 +877,19 @@
           <button type="button" class="seg-btn active" id="btnWeek" role="tab" aria-selected="true">Week</button>
           <button type="button" class="seg-btn" id="btnMonth" role="tab" aria-selected="false">Month</button>
         </div>
-        <button type="button" class="icon-btn" id="btnSettings" aria-label="Settings">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <line x1="4" y1="9" x2="20" y2="9"></line>
-            <circle cx="9" cy="9" r="2.2" fill="#edf1f6"></circle>
-            <line x1="4" y1="15" x2="20" y2="15"></line>
-            <circle cx="15" cy="15" r="2.2" fill="#edf1f6"></circle>
-          </svg>
-        </button>
+        <div class="top-actions">
+          <button type="button" class="icon-btn theme-btn" id="btnTheme" aria-label="Switch to dark theme" aria-pressed="false" title="라이트 / 다크 테마 전환">
+            <span class="theme-glyph" id="themeGlyph" aria-hidden="true">🌙</span>
+          </button>
+          <button type="button" class="icon-btn" id="btnSettings" aria-label="Settings">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="4" y1="9" x2="20" y2="9"></line>
+              <circle class="gear-dot" cx="9" cy="9" r="2.2"></circle>
+              <line x1="4" y1="15" x2="20" y2="15"></line>
+              <circle class="gear-dot" cx="15" cy="15" r="2.2"></circle>
+            </svg>
+          </button>
+        </div>
       </div>
 
       <!-- Hero Date -->
@@ -858,6 +990,10 @@
         <button type="button" class="sheet-close" id="closeSettings" aria-label="Close">✕</button>
       </div>
       <div class="toggle-row">
+        <span id="themeRowLabel">화면 테마 · 라이트(흰색)</span>
+        <button type="button" class="pill-switch" id="toggleTheme" aria-label="화면 테마 전환 (라이트/다크)" aria-pressed="false"></button>
+      </div>
+      <div class="toggle-row">
         <span>Korean labels (한글 표기)</span>
         <button type="button" class="pill-switch" id="toggleLang" aria-label="Toggle Korean labels"></button>
       </div>
@@ -885,6 +1021,7 @@
 
     const KEY_PREFIX = "softcal_ev_";
     const KEY_LANG = "softcal_pref_lang";
+    const KEY_THEME = "softcal_pref_theme";
 
     function fmtDate(d) {
       const y = d.getFullYear();
@@ -904,6 +1041,45 @@
     let mode = sessionStorage.getItem("softcal_mode") || "week";
     let selectedStr = sessionStorage.getItem("softcal_sel") || TODAY_STR;
     let prefKo = localStorage.getItem(KEY_LANG) === "ko";
+    let prefTheme = localStorage.getItem(KEY_THEME) === "dark" ? "dark" : "light";
+
+    function applyTheme(next, persist) {
+      prefTheme = next === "dark" ? "dark" : "light";
+      const root = document.documentElement;
+      root.setAttribute("data-theme", prefTheme);
+      root.style.colorScheme = prefTheme;
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", prefTheme === "dark" ? "#0F172A" : "#e9eef4");
+      if (persist) localStorage.setItem(KEY_THEME, prefTheme);
+      syncThemeControls();
+    }
+
+    function syncThemeControls() {
+      const isDark = prefTheme === "dark";
+      const sw = document.getElementById("toggleTheme");
+      if (sw) {
+        sw.classList.toggle("on", isDark);
+        sw.setAttribute("aria-pressed", String(isDark));
+      }
+      const glyph = document.getElementById("themeGlyph");
+      const btn = document.getElementById("btnTheme");
+      if (glyph) glyph.textContent = isDark ? "☀️" : "🌙";
+      if (btn) {
+        btn.setAttribute("aria-label", isDark ? "Switch to light (white) theme" : "Switch to dark (black) theme");
+        btn.setAttribute("aria-pressed", String(isDark));
+        btn.setAttribute("title", isDark ? "라이트(흰색)로 전환" : "다크(검은색)로 전환");
+      }
+      const row = document.getElementById("themeRowLabel");
+      if (row) {
+        row.textContent = prefKo
+          ? (isDark ? "화면 테마 · 다크(검은색)" : "화면 테마 · 라이트(흰색)")
+          : (isDark ? "Theme · Dark (Black)" : "Theme · Light (White)");
+      }
+    }
+
+    function toggleTheme() {
+      applyTheme(prefTheme === "dark" ? "light" : "dark", true);
+    }
 
     function getCustomEvents() {
       const list = [];
@@ -1089,6 +1265,7 @@
 
       // Switches
       document.getElementById("toggleLang").classList.toggle("on", prefKo);
+      syncThemeControls();
     }
 
     // Mode switch
@@ -1259,6 +1436,10 @@
       render();
     });
 
+    document.getElementById("btnTheme").addEventListener("click", toggleTheme);
+    document.getElementById("toggleTheme").addEventListener("click", toggleTheme);
+
+    applyTheme(prefTheme, false);
     render();
   </script>
   <script>
