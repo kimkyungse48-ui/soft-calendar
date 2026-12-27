@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#e9eef4" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="소프트 캘린더" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <title>소프트 캘린더</title>
+  <style>
+    :root {
+      --bg: #e9eef4;
+      --bg-top: #edf1f6;
+      --bg-bottom: #e2e8f0;
+      --surface: #edf1f6;
+      --surface-bright: #f5f8fc;
+      --track: #e6ebf2;
+      --ink: #242933;
+      --ink-soft: #6c7686;
+      --ink-faint: #9aa3b2;
+      --accent: #ea6c36;
+      --accent-soft: rgba(234, 108, 54, 0.12);
+      --sh-dark: rgba(176, 189, 208, 0.58);
+      --sh-dark-soft: rgba(180, 193, 212, 0.42);
+      --sh-light: rgba(255, 255, 255, 0.94);
+      --sh-light-dim: rgba(255, 255, 255, 0.78);
+      --radius-card: 38px;
+      --radius-track: 26px;
+      --radius-pill: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background: radial-gradient(circle at 20% 10%, #f4f7fb 0%, var(--bg-top) 40%, var(--bg-bottom) 100%);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 20px 16px calc(24px + env(safe-area-inset-bottom));
+    }
+
+    .stage {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Main Neumorphic Widget Card */
+    .cal-card {
+      position: relative;
+      width: 100%;
+      background: linear-gradient(155deg, #f1f5f9 0%, #eaf0f6 100%);
+      border-radius: var(--radius-card);
+      padding: 26px 22px 26px;
+      box-shadow:
+        -18px -18px 36px var(--sh-light),
+        20px 22px 42px var(--sh-dark),
+        inset 1px 1px 2px rgba(255, 255, 255, 0.85);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      transition: transform 0.25s ease;
+    }
+
+    /* Top Row: Segmented Toggle + Settings Button */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .seg-track {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 214px;
+      height: 44px;
+      padding: 4px;
+      border-radius: 999px;
+      background: #e9eef4;
+      box-shadow:
+        inset 4px 4px 8px var(--sh-dark-soft),
+        inset -4px -4px 8px var(--sh-light);
+    }
+
+    .seg-thumb {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: calc(50% - 4px);
+      height: 36px;
+      border-radius: 999px;
+      background: linear-gradient(145deg, #f8fafd, #e9eef5);
+      box-shadow:
+        3px 4px 8px rgba(176, 189, 208, 0.55),
+        -3px -3px 7px rgba(255, 255, 255, 0.96);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .seg-track[data-mode="month"] .seg-thumb {
+      transform: translateX(100%);
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      border: 0;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      cursor: pointer;
+      border-radius: 999px;
+      transition: color 0.2s ease, font-weight 0.2s ease;
+    }
+
+    .seg-btn.active {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .icon-btn {
+      width: 46px;
+      height: 46px;
+      border: 0;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #f5f8fc, #e7ecf3);
+      box-shadow:
+        -6px -6px 12px var(--sh-light),
+        7px 7px 14px rgba(176, 189, 208, 0.55);
+      color: var(--ink-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: box-shadow 0.16s ease, transform 0.12s ease;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+      box-shadow:
+        inset 3px 3px 7px rgba(176, 189, 208, 0.5),
+        inset -3px -3px 7px rgba(255, 255, 255, 0.9);
+    }
+
+    /* Hero Date Header */
+    .hero-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 6px 8px 2px;
+      min-height: 92px;
+      user-select: none;
+    }
+
+    .hero-num {
+      font-size: 86px;
+      font-weight: 400;
+      line-height: 0.88;
+      letter-spacing: -0.045em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      transition: opacity 0.15s ease;
+    }
+
+    .hero-meta {
+      text-align: right;
+      padding-bottom: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .hero-weekday {
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    .hero-month-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hero-month {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      letter-spacing: -0.01em;
+    }
+
+    .nav-mini {
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 50%;
+      background: #edf1f6;
+      box-shadow:
+        -3px -3px 6px rgba(255, 255, 255, 0.9),
+        3px 3px 6px rgba(176, 189, 208, 0.48);
+      color: var(--ink-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .nav-mini:active {
+      box-shadow:
+        inset 2px 2px 4px rgba(176, 189, 208, 0.5),
+        inset -2px -2px 4px rgba(255, 255, 255, 0.9);
+    }
+
+    /* Recessed Date Strip / Month Grid */
+    .date-tray {
+      background: linear-gradient(180deg, #e5eaf1 0%, #edf1f6 100%);
+      border-radius: var(--radius-track);
+      padding: 14px 10px 14px;
+      box-shadow:
+        inset 5px 5px 11px rgba(176, 189, 208, 0.56),
+        inset -5px -5px 11px rgba(255, 255, 255, 0.95);
+    }
+
+    .weekday-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      margin-bottom: 6px;
+    }
+
+    .weekday-cell {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-faint);
+      letter-spacing: 0.04em;
+    }
+
+    .weekday-cell.weekend {
+      color: var(--accent);
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      row-gap: 6px;
+      column-gap: 2px;
+    }
+
+    .day-cell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 52px;
+      padding: 6px 2px;
+      border: 0;
+      background: transparent;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--ink);
+      transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .day-cell.compact {
+      min-height: 44px;
+      gap: 3px;
+    }
+
+    .day-cell:active {
+      transform: scale(0.94);
+    }
+
+    .day-cell.outside .day-num {
+      color: #b7c0ce;
+    }
+
+    .day-num {
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .day-cell.compact .day-num {
+      font-size: 14.5px;
+    }
+
+    .day-cell.is-today:not(.selected) .day-num {
+      text-decoration: underline;
+      text-decoration-color: rgba(234, 108, 54, 0.45);
+      text-underline-offset: 4px;
+      text-decoration-thickness: 2px;
+    }
+
+    .day-cell.selected {
+      background: linear-gradient(145deg, #fbfdff 0%, #eaedf3 100%);
+      box-shadow:
+        -4px -4px 9px rgba(255, 255, 255, 0.98),
+        6px 8px 14px rgba(164, 178, 198, 0.62);
+      transform: translateY(-2px);
+    }
+
+    .day-cell.selected .day-num {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .day-cell.has-holiday:not(.selected) .day-num {
+      color: var(--accent);
+    }
+
+    .dot-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 5px;
+    }
+
+    .ev-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #9ea8b8;
+    }
+
+    .day-cell.selected .ev-dot {
+      background: var(--accent);
+    }
+
+    .ev-dot.accent {
+      background: var(--accent);
+    }
+
+    /* Bottom Row: Recessed Event Bar + Floating + Button */
+    .bottom-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+    }
+
+    .event-tray {
+      flex: 1;
+      min-width: 0;
+      min-height: 58px;
+      max-height: 210px;
+      overflow-y: auto;
+      padding: 12px 14px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, #e5eaf1 0%, #edf1f6 100%);
+      box-shadow:
+        inset 4px 4px 9px rgba(176, 189, 208, 0.56),
+        inset -4px -4px 9px rgba(255, 255, 255, 0.95);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .event-tray::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+    }
+
+    .event-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      border: 0;
+      background: transparent;
+      padding: 2px 0;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      min-width: 0;
+    }
+
+    .event-item:active {
+      opacity: 0.7;
+    }
+
+    .event-accent {
+      width: 3px;
+      height: 22px;
+      border-radius: 2px;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .event-accent.holiday {
+      background: #e05252;
+    }
+
+    .event-accent.office {
+      background: #9aa5b5;
+    }
+
+    .event-time {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+      min-width: 38px;
+    }
+
+    .event-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .event-loc {
+      font-size: 12.5px;
+      font-weight: 400;
+      color: var(--ink-faint);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 1;
+    }
+
+    .empty-msg {
+      font-size: 13.5px;
+      color: var(--ink-faint);
+      padding-left: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .fab-add {
+      width: 58px;
+      height: 58px;
+      border: 0;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #f8fafd, #e7ecf3);
+      box-shadow:
+        -7px -7px 14px var(--sh-light),
+        8px 10px 18px rgba(170, 184, 204, 0.62);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.14s ease, box-shadow 0.16s ease;
+    }
+
+    .fab-add:active {
+      transform: scale(0.94);
+      box-shadow:
+        inset 4px 4px 9px rgba(176, 189, 208, 0.55),
+        inset -4px -4px 9px rgba(255, 255, 255, 0.92);
+    }
+
+    /* Subtle helper footer outside the widget */
+    .widget-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      font-size: 12px;
+      color: var(--ink-faint);
+    }
+
+    .foot-link {
+      border: 0;
+      background: transparent;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 10px;
+    }
+
+    .foot-link:active {
+      background: var(--accent-soft);
+    }
+
+    /* Modal / Sheet (Add Event, Event Detail, Settings) */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(215, 224, 236, 0.58);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+
+    .overlay.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(155deg, #f3f6fa 0%, #e9eef5 100%);
+      border-radius: 30px;
+      padding: 22px 20px 20px;
+      box-shadow:
+        -12px -12px 28px rgba(255, 255, 255, 0.92),
+        14px 18px 34px rgba(154, 168, 190, 0.62);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: sheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sheet-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .sheet-close {
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 50%;
+      background: #edf1f6;
+      box-shadow:
+        -3px -3px 7px rgba(255, 255, 255, 0.92),
+        4px 4px 8px rgba(176, 189, 208, 0.5);
+      color: var(--ink-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      margin-bottom: 6px;
+      padding-left: 4px;
+    }
+
+    .neu-input {
+      width: 100%;
+      min-height: 44px;
+      border: 0;
+      border-radius: 16px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 14.5px;
+      color: var(--ink);
+      background: #e9eef4;
+      box-shadow:
+        inset 3px 3px 7px rgba(176, 189, 208, 0.55),
+        inset -3px -3px 7px rgba(255, 255, 255, 0.95);
+      outline: none;
+    }
+
+    .neu-input::placeholder {
+      color: var(--ink-faint);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 48px;
+      border: 0;
+      border-radius: 18px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(145deg, #f37d4a, #df5f29);
+      box-shadow:
+        0 8px 18px rgba(234, 108, 54, 0.34),
+        inset 1px 1px 2px rgba(255, 255, 255, 0.4);
+      cursor: pointer;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-ghost {
+      width: 100%;
+      min-height: 44px;
+      border: 0;
+      border-radius: 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      background: linear-gradient(145deg, #f5f8fc, #e7ecf3);
+      box-shadow:
+        -4px -4px 9px rgba(255, 255, 255, 0.94),
+        5px 5px 10px rgba(176, 189, 208, 0.52);
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      color: #d94343;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: #e9eef4;
+      box-shadow:
+        inset 3px 3px 6px rgba(176, 189, 208, 0.46),
+        inset -3px -3px 6px rgba(255, 255, 255, 0.92);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .pill-switch {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      border: 0;
+      border-radius: 999px;
+      background: #dde4ee;
+      box-shadow: inset 2px 2px 5px rgba(164, 178, 198, 0.58);
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.2s ease;
+    }
+
+    .pill-switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 2px 2px 5px rgba(154, 168, 190, 0.55);
+      transition: transform 0.2s ease;
+    }
+
+    .pill-switch.on {
+      background: var(--accent);
+    }
+
+    .pill-switch.on::after {
+      transform: translateX(20px);
+    }
+
+    .detail-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 14px;
+      border-radius: 18px;
+      background: #e9eef4;
+      box-shadow:
+        inset 3px 3px 6px rgba(176, 189, 208, 0.48),
+        inset -3px -3px 6px rgba(255, 255, 255, 0.92);
+    }
+
+    .detail-line {
+      font-size: 13.5px;
+      color: var(--ink-soft);
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .detail-line strong {
+      color: var(--ink);
+    }
+
+    .detail-src {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <section class="cal-card" aria-label="Calendar widget">
+      <!-- Top Bar -->
+      <div class="top-bar">
+        <div class="seg-track" id="modeTrack" data-mode="week" role="tablist" aria-label="View mode">
+          <div class="seg-thumb" aria-hidden="true"></div>
+          <button type="button" class="seg-btn active" id="btnWeek" role="tab" aria-selected="true">Week</button>
+          <button type="button" class="seg-btn" id="btnMonth" role="tab" aria-selected="false">Month</button>
+        </div>
+        <button type="button" class="icon-btn" id="btnSettings" aria-label="Settings">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="9" x2="20" y2="9"></line>
+            <circle cx="9" cy="9" r="2.2" fill="#edf1f6"></circle>
+            <line x1="4" y1="15" x2="20" y2="15"></line>
+            <circle cx="15" cy="15" r="2.2" fill="#edf1f6"></circle>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Hero Date -->
+      <div class="hero-row">
+        <div class="hero-num" id="heroNum">27</div>
+        <div class="hero-meta">
+          <div class="hero-weekday" id="heroWeekday">Sunday</div>
+          <div class="hero-month-wrap">
+            <button type="button" class="nav-mini" id="btnPrev" aria-label="Previous">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <span class="hero-month" id="heroMonth">December 2026</span>
+            <button type="button" class="nav-mini" id="btnNext" aria-label="Next">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Date Tray (Week or Month) -->
+      <div class="date-tray" id="dateTray">
+        <div class="weekday-row" id="weekdayRow"></div>
+        <div class="days-grid" id="daysGrid"></div>
+      </div>
+
+      <!-- Bottom Row: Events + Add Button -->
+      <div class="bottom-row">
+        <div class="event-tray" id="eventTray"></div>
+        <button type="button" class="fab-add" id="btnAdd" aria-label="Add event">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <div class="widget-foot">
+      <span id="footStatus">Soft Calendar · 12/27</span>
+      <button type="button" class="foot-link" id="btnToday">Today</button>
+    </div>
+  </main>
+
+  <!-- Add Event Sheet -->
+  <div class="overlay" id="addOverlay" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-labelledby="addSheetTitle">
+      <div class="sheet-head">
+        <h2 class="sheet-title" id="addSheetTitle">New Event</h2>
+        <button type="button" class="sheet-close" id="closeAdd" aria-label="Close">✕</button>
+      </div>
+      <div>
+        <label class="field-label" for="evTitleInput">Title</label>
+        <input class="neu-input" id="evTitleInput" type="text" placeholder="e.g. 치과 예약, 저녁 약속" />
+      </div>
+      <div class="row-2">
+        <div>
+          <label class="field-label" for="evDateInput">Date</label>
+          <input class="neu-input" id="evDateInput" type="date" />
+        </div>
+        <div>
+          <label class="field-label" for="evTimeInput">Time</label>
+          <input class="neu-input" id="evTimeInput" type="time" value="18:00" />
+        </div>
+      </div>
+      <div>
+        <label class="field-label" for="evLocInput">Location (optional)</label>
+        <input class="neu-input" id="evLocInput" type="text" placeholder="예: 집, 카페" />
+      </div>
+      <div>
+        <label class="field-label" for="evNoteInput">Memo (optional)</label>
+        <input class="neu-input" id="evNoteInput" type="text" placeholder="메모" />
+      </div>
+      <button type="button" class="btn-primary" id="saveEventBtn">Add Event</button>
+    </div>
+  </div>
+
+  <!-- Event Detail Sheet -->
+  <div class="overlay" id="detailOverlay" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-labelledby="detailTitle">
+      <div class="sheet-head">
+        <h2 class="sheet-title" id="detailTitle">Event</h2>
+        <button type="button" class="sheet-close" id="closeDetail" aria-label="Close">✕</button>
+      </div>
+      <div class="detail-meta" id="detailBody"></div>
+      <button type="button" class="btn-ghost btn-danger" id="deleteEventBtn" style="display:none;">Delete Event</button>
+    </div>
+  </div>
+
+  <!-- Settings Sheet -->
+  <div class="overlay" id="settingsOverlay" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-labelledby="settingsTitle">
+      <div class="sheet-head">
+        <h2 class="sheet-title" id="settingsTitle">Settings</h2>
+        <button type="button" class="sheet-close" id="closeSettings" aria-label="Close">✕</button>
+      </div>
+      <div class="toggle-row">
+        <span>Korean labels (한글 표기)</span>
+        <button type="button" class="pill-switch" id="toggleLang" aria-label="Toggle Korean labels"></button>
+      </div>
+      <button type="button" class="btn-ghost" id="btnJumpToday">Jump to Today (Dec 27)</button>
+    </div>
+  </div>
+
+  <script>
+    // Public holidays and observances only
+    const SEED_EVENTS = [
+      { id: "hol-1203", date: "2026-12-03", time: "All day", title: "국민주권의 날", location: "", note: "기념일", kind: "holiday", source: "public" },
+      { id: "hol-1224", date: "2026-12-24", time: "All day", title: "크리스마스 이브", location: "", note: "기념일", kind: "holiday", source: "public" },
+      { id: "hol-1225", date: "2026-12-25", time: "All day", title: "크리스마스", location: "", note: "공휴일", kind: "holiday", source: "public" },
+      { id: "hol-1231", date: "2026-12-31", time: "All day", title: "섣달 그믐날", location: "", note: "기념일", kind: "holiday", source: "public" },
+      { id: "hol-0101", date: "2027-01-01", time: "All day", title: "새해첫날", location: "", note: "공휴일", kind: "holiday", source: "public" }
+    ];
+
+    const OFFICE_DATES = [];
+
+    const MONTHS_EN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    const WEEKDAYS_EN = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+    const WEEKDAYS_KO = ["일요일","월요일","화요일","수요일","목요일","금요일","토요일"];
+    const HEADERS_EN = ["M","T","W","T","F","S","S"];
+    const HEADERS_KO = ["월","화","수","목","금","토","일"];
+
+    const KEY_PREFIX = "softcal_ev_";
+    const KEY_LANG = "softcal_pref_lang";
+
+    function fmtDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseDate(str) {
+      const [y, m, d] = str.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    const TODAY = new Date();
+    const TODAY_STR = fmtDate(TODAY);
+
+    let mode = sessionStorage.getItem("softcal_mode") || "week";
+    let selectedStr = sessionStorage.getItem("softcal_sel") || TODAY_STR;
+    let prefKo = localStorage.getItem(KEY_LANG) === "ko";
+
+    function getCustomEvents() {
+      const list = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(KEY_PREFIX)) {
+          try {
+            const obj = JSON.parse(localStorage.getItem(k));
+            if (obj && obj.date && obj.title) {
+              list.push(obj);
+            }
+          } catch (_) {}
+        }
+      }
+      return list;
+    }
+
+    function getAllEvents() {
+      return [...SEED_EVENTS, ...getCustomEvents()];
+    }
+
+    function eventsForDate(dateStr, allEvents) {
+      return allEvents
+        .filter((e) => e.date === dateStr)
+        .sort((a, b) => {
+          const score = (e) => (e.time === "All day" ? (e.kind === "holiday" ? "00:00" : "99:99") : e.time);
+          return score(a).localeCompare(score(b));
+        });
+    }
+
+    function getMondayOfWeek(d) {
+      const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const dow = copy.getDay(); // 0=Sun..6=Sat
+      const diff = dow === 0 ? -6 : 1 - dow;
+      copy.setDate(copy.getDate() + diff);
+      return copy;
+    }
+
+    function render() {
+      const selDate = parseDate(selectedStr);
+      const allEvents = getAllEvents();
+
+      // Segmented toggle
+      document.getElementById("modeTrack").dataset.mode = mode;
+      document.getElementById("btnWeek").classList.toggle("active", mode === "week");
+      document.getElementById("btnMonth").classList.toggle("active", mode === "month");
+      document.getElementById("btnWeek").setAttribute("aria-selected", String(mode === "week"));
+      document.getElementById("btnMonth").setAttribute("aria-selected", String(mode === "month"));
+      document.getElementById("btnWeek").textContent = prefKo ? "주간" : "Week";
+      document.getElementById("btnMonth").textContent = prefKo ? "월간" : "Month";
+
+      // Hero header
+      document.getElementById("heroNum").textContent = String(selDate.getDate());
+      document.getElementById("heroWeekday").textContent = prefKo
+        ? WEEKDAYS_KO[selDate.getDay()]
+        : WEEKDAYS_EN[selDate.getDay()];
+      document.getElementById("heroMonth").textContent = prefKo
+        ? `${selDate.getFullYear()}년 ${selDate.getMonth() + 1}월`
+        : `${MONTHS_EN[selDate.getMonth()]} ${selDate.getFullYear()}`;
+
+      // Weekday header row
+      const weekdayRow = document.getElementById("weekdayRow");
+      weekdayRow.innerHTML = "";
+      const headers = prefKo ? HEADERS_KO : HEADERS_EN;
+      headers.forEach((lbl, idx) => {
+        const el = document.createElement("div");
+        el.className = "weekday-cell" + (idx >= 5 ? " weekend" : "");
+        el.textContent = lbl;
+        weekdayRow.appendChild(el);
+      });
+
+      // Days grid
+      const daysGrid = document.getElementById("daysGrid");
+      daysGrid.innerHTML = "";
+      let cells = [];
+
+      if (mode === "week") {
+        const mon = getMondayOfWeek(selDate);
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
+          cells.push({ date: d, outside: false });
+        }
+      } else {
+        const first = new Date(selDate.getFullYear(), selDate.getMonth(), 1);
+        const startMon = getMondayOfWeek(first);
+        for (let i = 0; i < 42; i++) {
+          const d = new Date(startMon.getFullYear(), startMon.getMonth(), startMon.getDate() + i);
+          cells.push({ date: d, outside: d.getMonth() !== selDate.getMonth() });
+        }
+        // Trim trailing full week of next month if unused
+        if (cells.slice(35).every((c) => c.outside)) {
+          cells = cells.slice(0, 35);
+        }
+      }
+
+      cells.forEach(({ date, outside }) => {
+        const dStr = fmtDate(date);
+        const dayEvents = eventsForDate(dStr, allEvents);
+        const nonOffice = dayEvents.filter((e) => e.kind !== "office");
+        const hasHoliday = dayEvents.some((e) => e.kind === "holiday");
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "day-cell"
+          + (mode === "month" ? " compact" : "")
+          + (outside ? " outside" : "")
+          + (dStr === selectedStr ? " selected" : "")
+          + (dStr === TODAY_STR ? " is-today" : "")
+          + (hasHoliday ? " has-holiday" : "");
+
+        const num = document.createElement("span");
+        num.className = "day-num";
+        num.textContent = String(date.getDate());
+        btn.appendChild(num);
+
+        const dotRow = document.createElement("span");
+        dotRow.className = "dot-row";
+        const dotsToShow = nonOffice.length > 0 ? Math.min(3, nonOffice.length) : (dayEvents.length > 0 ? 1 : 0);
+        for (let i = 0; i < dotsToShow; i++) {
+          const dot = document.createElement("span");
+          const ev = nonOffice[i] || dayEvents[i];
+          dot.className = "ev-dot" + (ev && ev.kind === "holiday" ? " accent" : "");
+          dotRow.appendChild(dot);
+        }
+        btn.appendChild(dotRow);
+
+        btn.addEventListener("click", () => {
+          selectedStr = dStr;
+          sessionStorage.setItem("softcal_sel", selectedStr);
+          render();
+        });
+
+        daysGrid.appendChild(btn);
+      });
+
+      // Bottom event tray
+      const tray = document.getElementById("eventTray");
+      tray.innerHTML = "";
+      const todayEvents = eventsForDate(selectedStr, allEvents);
+      if (todayEvents.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-msg";
+        empty.innerHTML = `<span class="event-accent" style="opacity:0.35;height:18px;"></span><span>${prefKo ? "등록된 일정이 없어요" : "No events scheduled"}</span>`;
+        tray.appendChild(empty);
+      } else {
+        todayEvents.forEach((ev) => {
+          const row = document.createElement("button");
+          row.type = "button";
+          row.className = "event-item";
+
+          const bar = document.createElement("span");
+          bar.className = "event-accent" + (ev.kind === "holiday" ? " holiday" : ev.kind === "office" ? " office" : "");
+
+          const time = document.createElement("span");
+          time.className = "event-time";
+          time.textContent = ev.time === "All day" ? (prefKo ? "종일" : "All day") : ev.time;
+
+          const title = document.createElement("span");
+          title.className = "event-title";
+          title.textContent = ev.title;
+
+          row.appendChild(bar);
+          row.appendChild(time);
+          row.appendChild(title);
+
+          if (ev.location) {
+            const loc = document.createElement("span");
+            loc.className = "event-loc";
+            loc.textContent = ev.location;
+            row.appendChild(loc);
+          }
+
+          row.addEventListener("click", () => openDetail(ev));
+          tray.appendChild(row);
+        });
+      }
+
+      // Footer
+      document.getElementById("btnToday").textContent = prefKo ? "오늘" : "Today";
+      document.getElementById("footStatus").textContent = prefKo
+        ? `소프트 캘린더 · ${TODAY.getMonth() + 1}/${TODAY.getDate()} 기준`
+        : `Soft Calendar · ${TODAY.getMonth() + 1}/${TODAY.getDate()}`;
+
+      // Switches
+      document.getElementById("toggleLang").classList.toggle("on", prefKo);
+    }
+
+    // Mode switch
+    document.getElementById("btnWeek").addEventListener("click", () => {
+      mode = "week";
+      sessionStorage.setItem("softcal_mode", mode);
+      render();
+    });
+    document.getElementById("btnMonth").addEventListener("click", () => {
+      mode = "month";
+      sessionStorage.setItem("softcal_mode", mode);
+      render();
+    });
+
+    // Prev / Next navigation
+    function stepPeriod(dir) {
+      const d = parseDate(selectedStr);
+      if (mode === "week") {
+        d.setDate(d.getDate() + dir * 7);
+      } else {
+        d.setDate(1);
+        d.setMonth(d.getMonth() + dir);
+      }
+      selectedStr = fmtDate(d);
+      sessionStorage.setItem("softcal_sel", selectedStr);
+      render();
+    }
+
+    document.getElementById("btnPrev").addEventListener("click", () => stepPeriod(-1));
+    document.getElementById("btnNext").addEventListener("click", () => stepPeriod(1));
+
+    // Jump to Today
+    function jumpToday() {
+      selectedStr = TODAY_STR;
+      sessionStorage.setItem("softcal_sel", selectedStr);
+      closeAll();
+      render();
+    }
+    document.getElementById("btnToday").addEventListener("click", jumpToday);
+    document.getElementById("btnJumpToday").addEventListener("click", jumpToday);
+
+    // Swipe left/right on date tray
+    let touchStartX = null;
+    const trayEl = document.getElementById("dateTray");
+    trayEl.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+    }, { passive: true });
+    trayEl.addEventListener("touchend", (e) => {
+      if (touchStartX === null) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      touchStartX = null;
+      if (Math.abs(dx) > 48) {
+        stepPeriod(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
+    // Overlays
+    const addOverlay = document.getElementById("addOverlay");
+    const detailOverlay = document.getElementById("detailOverlay");
+    const settingsOverlay = document.getElementById("settingsOverlay");
+
+    function closeAll() {
+      [addOverlay, detailOverlay, settingsOverlay].forEach((ov) => {
+        ov.classList.remove("open");
+        ov.setAttribute("aria-hidden", "true");
+      });
+    }
+
+    [addOverlay, detailOverlay, settingsOverlay].forEach((ov) => {
+      ov.addEventListener("click", (e) => {
+        if (e.target === ov) closeAll();
+      });
+    });
+
+    document.getElementById("closeAdd").addEventListener("click", closeAll);
+    document.getElementById("closeDetail").addEventListener("click", closeAll);
+    document.getElementById("closeSettings").addEventListener("click", closeAll);
+
+    // Add Event Modal
+    document.getElementById("btnAdd").addEventListener("click", () => {
+      document.getElementById("evDateInput").value = selectedStr;
+      document.getElementById("evTitleInput").value = "";
+      document.getElementById("evLocInput").value = "";
+      document.getElementById("evNoteInput").value = "";
+      addOverlay.classList.add("open");
+      addOverlay.setAttribute("aria-hidden", "false");
+      setTimeout(() => document.getElementById("evTitleInput").focus(), 120);
+    });
+
+    document.getElementById("saveEventBtn").addEventListener("click", () => {
+      const title = document.getElementById("evTitleInput").value.trim();
+      const date = document.getElementById("evDateInput").value || selectedStr;
+      const time = document.getElementById("evTimeInput").value || "All day";
+      const location = document.getElementById("evLocInput").value.trim();
+      const note = document.getElementById("evNoteInput").value.trim();
+      if (!title) {
+        document.getElementById("evTitleInput").focus();
+        return;
+      }
+      const id = `${KEY_PREFIX}${Date.now()}`;
+      const payload = { id, date, time, title, location, note, kind: "event", source: "local" };
+      localStorage.setItem(id, JSON.stringify(payload));
+      selectedStr = date;
+      sessionStorage.setItem("softcal_sel", selectedStr);
+      closeAll();
+      render();
+    });
+
+    // Detail Modal
+    let activeDetailEvent = null;
+    function openDetail(ev) {
+      activeDetailEvent = ev;
+      document.getElementById("detailTitle").textContent = ev.title;
+      const body = document.getElementById("detailBody");
+      body.innerHTML = "";
+      const srcEl = document.createElement("div");
+      srcEl.className = "detail-src";
+      srcEl.textContent = ev.source === "public" ? (prefKo ? "공휴일·기념일" : "Public holiday") : (prefKo ? "직접 추가" : "Added in widget");
+      body.appendChild(srcEl);
+
+      const whenEl = document.createElement("div");
+      whenEl.className = "detail-line";
+      const strongDate = document.createElement("strong");
+      strongDate.textContent = ev.date;
+      whenEl.appendChild(strongDate);
+      whenEl.appendChild(document.createTextNode(` · ${ev.time === "All day" ? (prefKo ? "종일" : "All day") : ev.time}`));
+      body.appendChild(whenEl);
+
+      if (ev.location) {
+        const locEl = document.createElement("div");
+        locEl.className = "detail-line";
+        const strongLoc = document.createElement("strong");
+        strongLoc.textContent = prefKo ? "장소: " : "Location: ";
+        locEl.appendChild(strongLoc);
+        locEl.appendChild(document.createTextNode(ev.location));
+        body.appendChild(locEl);
+      }
+
+      if (ev.note) {
+        const noteEl = document.createElement("div");
+        noteEl.className = "detail-line";
+        noteEl.textContent = ev.note;
+        body.appendChild(noteEl);
+      }
+      const delBtn = document.getElementById("deleteEventBtn");
+      delBtn.style.display = ev.source === "local" ? "block" : "none";
+      detailOverlay.classList.add("open");
+      detailOverlay.setAttribute("aria-hidden", "false");
+    }
+
+    document.getElementById("deleteEventBtn").addEventListener("click", () => {
+      if (activeDetailEvent && activeDetailEvent.source === "local") {
+        localStorage.removeItem(activeDetailEvent.id);
+      }
+      closeAll();
+      render();
+    });
+
+    // Settings Modal
+    document.getElementById("btnSettings").addEventListener("click", () => {
+      settingsOverlay.classList.add("open");
+      settingsOverlay.setAttribute("aria-hidden", "false");
+    });
+
+    document.getElementById("toggleLang").addEventListener("click", () => {
+      prefKo = !prefKo;
+      localStorage.setItem(KEY_LANG, prefKo ? "ko" : "en");
+      render();
+    });
+
+    render();
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
