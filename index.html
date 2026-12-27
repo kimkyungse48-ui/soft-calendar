@@ -13,7 +13,8 @@
       } catch (e) {}
       var root = document.documentElement;
       root.setAttribute("data-theme", theme);
-      root.style.colorScheme = theme;
+      var scheme = (window.CSS && CSS.supports && CSS.supports("color-scheme", "only light")) ? "only " + theme : theme;
+      root.style.colorScheme = scheme;
       var meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute("content", theme === "dark" ? "#0F172A" : "#e9eef4");
     })();
@@ -38,11 +39,13 @@
       --radius-track: 26px;
       --radius-pill: 18px;
       color-scheme: light;
+      color-scheme: only light;
     }
 
     /* ===== Theme: Light (white neumorphism) — default ===== */
     html[data-theme="light"] {
       color-scheme: light;
+      color-scheme: only light;
       --bg: #e9eef4;
       --bg-glow: #f4f7fb;
       --bg-top: #edf1f6;
@@ -84,6 +87,7 @@
     /* ===== Theme: Dark (deep navy neumorphism) ===== */
     html[data-theme="dark"] {
       color-scheme: dark;
+      color-scheme: only dark;
       --bg: #0F172A;
       --bg-glow: #1B2A45;
       --bg-top: #0F172A;
@@ -1047,7 +1051,8 @@
       prefTheme = next === "dark" ? "dark" : "light";
       const root = document.documentElement;
       root.setAttribute("data-theme", prefTheme);
-      root.style.colorScheme = prefTheme;
+      const scheme = (window.CSS && CSS.supports && CSS.supports("color-scheme", "only light")) ? "only " + prefTheme : prefTheme;
+      root.style.colorScheme = scheme;
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute("content", prefTheme === "dark" ? "#0F172A" : "#e9eef4");
       if (persist) localStorage.setItem(KEY_THEME, prefTheme);
